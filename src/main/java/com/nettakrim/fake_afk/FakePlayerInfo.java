@@ -15,6 +15,7 @@ import net.minecraft.server.network.ServerGamePacketListenerImpl;
 import net.minecraft.server.players.PlayerList;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.util.Prediction;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
@@ -289,7 +290,7 @@ public class FakePlayerInfo {
             if (!itemStack.isEmpty()) {
                 player.getInventory().add(itemStack);
                 if (!itemStack.isEmpty()) {
-                    oldPlayer.drop(itemStack, false, false);
+                    oldPlayer.drop(itemStack, false, Prediction.SERVER_ONLY);
                 }
             }
         }
@@ -354,7 +355,8 @@ public class FakePlayerInfo {
     private static class FakeNetworkHandler extends ServerGamePacketListenerImpl {
         //short-lived object that just needs to last long enough to stop errors from happening when it gets sent wildly into minecraft code
         public FakeNetworkHandler(MinecraftServer server, ServerPlayer player) {
-            super(server, new FakeConnection(), player, new CommonListenerCookie(player.getGameProfile(), 0, player.clientInformation(), false));
+            super(server, new FakeConnection(), player,
+                    CommonListenerCookie.createInitial(player.getGameProfile(), false));
         }
 
         @Override
