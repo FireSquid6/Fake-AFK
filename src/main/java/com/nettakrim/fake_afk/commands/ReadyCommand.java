@@ -13,7 +13,7 @@ public class ReadyCommand implements Command<CommandSourceStack> {
     public static LiteralCommandNode<CommandSourceStack> getNode() {
         return Commands
                 .literal("afk:ready")
-                .requires(source -> FakeAFKCommands.hasPermission(source, FakeAFKCommands.readyPermissionLevel))
+                .requires(FakeAFKCommands.requiresLevel(() -> FakeAFKCommands.readyPermissionLevel))
                 .executes(new ReadyCommand())
                 .build();
     }

@@ -4,9 +4,14 @@ import com.mojang.brigadier.tree.RootCommandNode;
 import com.nettakrim.fake_afk.FakeAFK;
 import com.nettakrim.fake_afk.PeekableScanner;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
+import net.fabricmc.fabric.api.permission.v1.PermissionContext;
+import net.fabricmc.fabric.api.permission.v1.PermissionPredicates;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.server.permissions.Permission;
 import net.minecraft.server.permissions.PermissionLevel;
+
+import java.util.function.IntSupplier;
+import java.util.function.Predicate;
 
 public class FakeAFKCommands {
     public FakeAFKCommands() {
@@ -50,6 +55,16 @@ public class FakeAFKCommands {
                "ready_permission_level: " + readyPermissionLevel + "\n" +
                "summon_permission_level: " + summonPermissionLevel + "\n" +
                "allow_real_names_permission_level: " + allowRealNamesPermissionLevel + "\n";
+    }
+
+    static Predicate<CommandSourceStack> requiresLevel(IntSupplier level) {
+        return PermissionPredicates.custom(context -> {
+            CommandSourceStack source = context.get(PermissionContext.COMMAND_SOURCE_STACK);
+            int requiredLevel = level.getAsInt();
+            return source != null
+                    ? hasPermission(source, requiredLevel)
+                    : context.permissionLevel().isEqualOrHigherThan(PermissionLevel.byId(requiredLevel));
+        }, false);
     }
 
     public static boolean hasPermission(CommandSourceStack source, int level) {

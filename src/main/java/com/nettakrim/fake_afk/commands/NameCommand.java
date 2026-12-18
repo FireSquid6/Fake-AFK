@@ -1,7 +1,6 @@
 package com.nettakrim.fake_afk.commands;
 
 import com.mojang.brigadier.Command;
-import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.tree.LiteralCommandNode;
@@ -9,15 +8,16 @@ import com.nettakrim.fake_afk.FakeAFK;
 import com.nettakrim.fake_afk.FakePlayerInfo;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
+import net.minecraft.commands.arguments.StringArgument;
 import net.minecraft.server.level.ServerPlayer;
 
 public class NameCommand implements Command<CommandSourceStack> {
     public static LiteralCommandNode<CommandSourceStack> getNode() {
         return Commands
                 .literal("afk:name")
-                .requires(context -> FakeAFKCommands.hasPermission(context, FakeAFKCommands.namePermissionLevel))
+                .requires(FakeAFKCommands.requiresLevel(() -> FakeAFKCommands.namePermissionLevel))
                 .then(
-                        Commands.argument("name", StringArgumentType.word())
+                        Commands.argument("name", StringArgument.word())
                        .executes(new NameCommand())
                 )
                 .executes(NameCommand::help)
@@ -27,7 +27,7 @@ public class NameCommand implements Command<CommandSourceStack> {
     @Override
     public int run(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {
         ServerPlayer player = context.getSource().getPlayerOrException();
-        String name = StringArgumentType.getString(context, "name");
+        String name = StringArgument.getString(context, "name");
         if (!(name.contains("-") || FakeAFKCommands.hasPermission(context.getSource(), FakeAFKCommands.allowRealNamesPermissionLevel))) {
             FakeAFK.instance.say(player, "you must have a - somewhere in the name to distinguish Fake-You from real players (for instance is-steve-afk)");
             return 0;

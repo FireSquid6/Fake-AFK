@@ -13,7 +13,7 @@ public class SummonCommand implements Command<CommandSourceStack> {
     public static LiteralCommandNode<CommandSourceStack> getNode() {
         return Commands
                 .literal("afk:summon")
-                .requires(source -> FakeAFKCommands.hasPermission(source, FakeAFKCommands.summonPermissionLevel))
+                .requires(FakeAFKCommands.requiresLevel(() -> FakeAFKCommands.summonPermissionLevel))
                 .executes(new SummonCommand())
                 .build();
     }
